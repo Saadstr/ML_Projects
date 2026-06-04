@@ -1,1 +1,147 @@
+# 🏀 NBA Win Probability Predictor
+
+A machine learning application that predicts the probability of an NBA team winning a matchup using historical performance data, rolling averages, team statistics, and recent form.
+
+Built using Python, Scikit-Learn, and the NBA API.
+
+---
+
+## Overview
+
+This project uses NBA game logs to train multiple machine learning models and estimate win probabilities for future matchups.
+
+The system automatically:
+
+* Downloads NBA game data
+* Engineers rolling and season-level features
+* Trains multiple classification models
+* Selects the best-performing model using cross-validation
+* Generates win probabilities for any NBA matchup
+
+The project combines sports analytics, machine learning, feature engineering, and model evaluation into a complete end-to-end workflow.
+
+---
+
+## Features
+
+### Team Prediction Engine
+
+Predicts:
+
+* Home team win probability
+* Away team win probability
+* Expected favorite
+
+### Advanced Feature Engineering
+
+Uses:
+
+* Season win percentage
+* Rolling win percentage
+* Team streaks
+* Points per game
+* Rebounds
+* Assists
+* Turnovers
+* Steals
+* Blocks
+* Plus/Minus
+* Shooting percentages
+
+### Automated Model Selection
+
+The system evaluates:
+
+* Logistic Regression
+* Random Forest
+* Gradient Boosting
+
+The highest-performing model is automatically selected.
+
+### Live NBA Data
+
+Data is retrieved directly from the NBA API.
+
+No manual data collection is required.
+
+---
+
+## Technologies Used
+
+| Technology   | Purpose                 |
+| ------------ | ----------------------- |
+| Python       | Core development        |
+| Pandas       | Data processing         |
+| NumPy        | Numerical computing     |
+| Scikit-Learn | Machine learning        |
+| NBA API      | Data collection         |
+| IPyWidgets   | Interactive notebook UI |
+| Google Colab | Execution environment   |
+
+---
+
+## Machine Learning Workflow
+
+1. Download NBA game logs
+2. Create team-level statistical profiles
+3. Compute rolling performance metrics
+4. Generate home-vs-away feature differences
+5. Train multiple classifiers
+6. Evaluate using cross-validation
+7. Select best model
+8. Predict future matchups
+
+---
+
+## Example Output
+
+Home Team: Boston Celtics
+
+Away Team: Oklahoma City Thunder
+
+Prediction:
+
+Boston Celtics: 63.4%
+
+Oklahoma City Thunder: 36.6%
+
+Predicted Winner:
+
+Boston Celtics
+
+---
+
+
+```
+
+
+
+
+
+## Skills Demonstrated
+
+This project demonstrates:
+
+* Machine Learning
+* Classification Models
+* Feature Engineering
+* Cross Validation
+* Data Cleaning
+* Data Collection APIs
+* Sports Analytics
+* Model Evaluation
+* Python Development
+
+---
+
+
+
+---
+
+## Author
+
+Saad Saleem
+
+
+Interested in Machine Learning, Analytics, AI Applications, and Predictive Modeling.
 
