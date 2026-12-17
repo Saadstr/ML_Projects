@@ -1,0 +1,81 @@
+DATASET
+- Stock: Apple Inc. (AAPL), daily data from Kaggle/Yahoo-style CSV (AAPL.csv)
+- Raw date range: 1980-12-12 to 2023-12-05 (10836 raw rows; 1 removed in cleaning)
+- Usable observations after feature engineering (first rows lost to rolling windows, last row has no next day): 10814
+- Training observations: 10331 (1981-01-13 to 2021-12-31); for the LSTM the last 1033 of these were held out as validation (early stopping)
+- Test observations: 483 (2022-01-03 to 2023-12-04)
+- Features (15): ret_1, ret_lag2, ret_lag3, ret_lag4, ret_lag5, open_gap, hl_range, oc_diff, ma5_ratio, ma10_ratio, ma20_ratio, vol_5, vol_20, volchg_1, vol_ratio_20
+- Prediction horizon: next trading day's closing price, using information up to today's close.
+  Models predict the next-day log return; predicted price = today's close * exp(predicted return).
+  LSTM input: the previous 20 trading days of the features above.
+
+BASELINE (previous day's close)
+- MAE: $2.19
+- RMSE: $2.89
+- Predictions within $0.50: 82 of 483
+- $0.50 pass rate: 16.98%
+- Within 0.5% of actual price (relative rule): 127 of 483 (26.29%)
+- $0.50 pass rate 95% CI (block bootstrap): 13.66% to 20.29%
+- Within $1.00: 30.64%, within $2.00: 56.11%, within $5.00: 91.93%
+
+RANDOM FOREST
+- MAE: $2.19
+- RMSE: $2.89
+- Predictions within $0.50: 78 of 483
+- $0.50 pass rate: 16.15%
+- Within 0.5% of actual price (relative rule): 121 of 483 (25.05%)
+- $0.50 pass rate 95% CI (block bootstrap): 13.25% to 19.25%
+- Within $1.00: 31.06%, within $2.00: 55.49%, within $5.00: 91.93%
+
+XGBOOST
+- MAE: $2.20
+- RMSE: $2.89
+- Predictions within $0.50: 77 of 483
+- $0.50 pass rate: 15.94%
+- Within 0.5% of actual price (relative rule): 121 of 483 (25.05%)
+- $0.50 pass rate 95% CI (block bootstrap): 13.25% to 18.84%
+- Within $1.00: 30.85%, within $2.00: 54.87%, within $5.00: 92.13%
+
+LSTM
+- MAE: $2.19
+- RMSE: $2.88
+- Predictions within $0.50: 80 of 483
+- $0.50 pass rate: 16.56%
+- Within 0.5% of actual price (relative rule): 131 of 483 (27.12%)
+- $0.50 pass rate 95% CI (block bootstrap): 13.46% to 19.88%
+- Within $1.00: 30.85%, within $2.00: 55.28%, within $5.00: 91.93%
+
+COMPARISON
+- Lowest MAE: Random Forest
+- Lowest RMSE: LSTM
+- Highest $0.50 pass rate: Baseline
+- Random Forest beat the baseline on: MAE, RMSE
+- XGBoost beat the baseline on: none of MAE, RMSE, $0.50 pass rate
+- LSTM beat the baseline on: RMSE
+- Differences vs baseline with 95% block-bootstrap CIs (an interval containing 0 means no detectable difference):
+  Random Forest: MAE diff $-0.02 to $+0.02; $0.50 pass-rate diff -3.11 to +1.24 points
+  XGBoost: MAE diff $-0.02 to $+0.03; $0.50 pass-rate diff -3.31 to +1.45 points
+  LSTM: MAE diff $-0.01 to $+0.01; $0.50 pass-rate diff -2.28 to +1.86 points
+- MAE spread across all four models: $0.01; differences are small relative to the typical daily move.
+
+ERROR ANALYSIS (best model by MAE: Random Forest)
+Five best predictions:
+  2023-02-09: actual $151.01, predicted $151.01, error $0.00
+  2023-08-30: actual $187.87, predicted $187.86, error $0.01
+  2022-05-19: actual $137.59, predicted $137.58, error $0.01
+  2023-09-01: actual $189.70, predicted $189.68, error $0.02
+  2022-10-18: actual $143.86, predicted $143.89, error $0.03
+Five worst predictions:
+  2022-11-09: actual $146.87, predicted $134.94, error $11.93
+  2022-01-27: actual $170.33, predicted $159.36, error $10.97
+  2022-10-27: actual $155.74, predicted $144.90, error $10.84
+  2022-09-12: actual $153.84, predicted $163.63, error $9.79
+  2023-08-03: actual $181.99, predicted $191.29, error $9.30
+- Absolute next-day move vs. absolute error correlation (best model): 0.98; large errors coincide with large price moves.
+- Worst 20 errors by month: 2022-01: 1, 2022-04: 3, 2022-05: 5, 2022-08: 1, 2022-09: 2, 2022-10: 1, 2022-11: 3, 2022-12: 1, 2023-05: 1, 2023-08: 1, 2023-09: 1
+- Models mostly track the previous close and cannot anticipate gaps; the largest errors fall on days with the largest price moves (mostly 2022, a volatile year for the stock).
+
+CONCLUSION
+- Best model by MAE: Random Forest (MAE $2.19 vs baseline $2.19).
+- ML models beating the baseline on MAE: Random Forest.
+- Best $0.50 pass rate is only 16.98% on a single 483-day test period of one stock; this does not show that stock prices can be reliably predicted. Any improvement over the naive baseline is small and may not generalize to other periods. Results come from a single chronological split and one random seed.
